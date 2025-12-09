@@ -1,19 +1,19 @@
-CREATE OR REPLACE FUNCTION fraction_to_decimal(s STRING)
+CREATE OR REPLACE FUNCTION fraction_to_decimal(S STRING)
 RETURNS FLOAT
 LANGUAGE JAVASCRIPT
 AS $$
-  if (s === null || typeof s !== 'string' || s.trim() === '') {
+  if (S === null || typeof S !== 'string' || S.trim() === '') {
     return null;
   }
 
-  s = s.trim();
+  S = S.trim();
 
   // First, handle all cases that do NOT involve a fraction separator '/'.
   // This correctly parses integers and floats, both positive and negative (e.g., '100', '-50', '1.5').
-  if (s.indexOf('/') === -1) {
+  if (S.indexOf('/') === -1) {
     // If it's a valid number, return it as a float.
-    if (!isNaN(s)) {
-      return parseFloat(s);
+    if (!isNaN(S)) {
+      return parseFloat(S);
     }
     // Otherwise, it's an invalid string like "abc".
     else {
@@ -24,31 +24,31 @@ AS $$
   // --- From here, we handle strings that contain a '/' ---
 
   // Check for invalid characters. Allow digits, '/', space, and a leading '-'.
-  if (/[^-0-9\s\/]/.test(s)) {
+  if (/[^-0-9\s\/]/.test(S)) {
     return null;
   }
 
   // If a hyphen exists, it MUST be the very first character.
-  if (s.lastIndexOf('-') > 0) {
+  if (S.lastIndexOf('-') > 0) {
     return null;
   }
 
   let isNegative = false;
-  if (s.startsWith('-')) {
+  if (S.startsWith('-')) {
     isNegative = true;
-    s = s.substring(1); // Work with the positive version of the string from now on.
+    S = S.substring(1); // Work with the positive version of the string from now on.
   }
 
   // After stripping the potential '-', check for multiple spaces or slashes.
-  if ((s.match(/\s/g) || []).length > 1 || (s.match(/\//g) || []).length > 1) {
+  if ((S.match(/\s/g) || []).length > 1 || (S.match(/\//g) || []).length > 1) {
       return null;
   }
 
   let whole = 0;
-  let fraction = s;
+  let fraction = S;
 
-  if (s.includes(' ')) {
-    const parts = s.split(' ');
+  if (S.includes(' ')) {
+    const parts = S.split(' ');
     // A mixed number must have exactly two parts, e.g., "1 1/8"
     if (parts.length !== 2 || !parts[1].includes('/')) return null;
 
